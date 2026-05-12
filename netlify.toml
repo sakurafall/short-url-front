@@ -1,0 +1,17 @@
+# Netlify 部署配置
+# 1. 构建命令使用 pnpm，与 package.json 保持一致
+# 2. SPA fallback：所有未匹配静态资源的请求都重写到 index.html，
+#    这样 `https://ashorturl.netlify.app/:urlCode` 才能进入前端路由，
+#    交给 App.tsx 解析短码并调用后端跳转
+
+[build]
+  command = "pnpm install --frozen-lockfile && pnpm build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

@@ -25,11 +25,18 @@
 | `/v1/urlRecord` | POST | 创建/复用短链 |
 | `/v1/:urlCode` | GET | 通过短码解析原始 URL |
 
-环境变量在 `.env`：
+环境变量按 Vite 约定分层管理：
 
 ```bash
-VITE_API_BASE_URL=http://localhost:3000/v1
+# .env           → 开发默认（pnpm dev 加载）
+VITE_API_BASE_URL=auto   # 按当前浏览器 host 自动拼接 :3000/v1
+
+# .env.production → 生产构建（pnpm build 加载，优先级更高）
+VITE_API_BASE_URL=https://earnest-possibility-production-1dd8.up.railway.app/v1
 ```
+
+> `auto` 模式下：本机访问 `http://localhost:5173` 自动指向 `http://localhost:3000/v1`；
+> 同事用你的局域网 IP 访问时也会自动指向同一 IP 的后端，无需改 `.env`。
 
 ## 启动
 
@@ -39,6 +46,20 @@ pnpm dev
 ```
 
 确保 Express 后端运行在 `http://localhost:3000`（默认 PORT=3000）。
+
+## 部署（Netlify + Railway）
+
+- 前端：[https://ashorturl.netlify.app](https://ashorturl.netlify.app)
+- 后端：[https://earnest-possibility-production-1dd8.up.railway.app](https://earnest-possibility-production-1dd8.up.railway.app)
+
+Netlify 关键点已在 `netlify.toml` 中固化：
+
+1. 构建命令 `pnpm install --frozen-lockfile && pnpm build`，产物输出到 `dist`
+2. SPA fallback：所有未命中静态资源的请求重写到 `/index.html`，
+   这样直接访问 `https://ashorturl.netlify.app/:urlCode` 才能进入前端路由
+   并触发 `RedirectView` 调后端解析
+
+> 后端需要在 CORS 白名单中放行 `https://ashorturl.netlify.app`，否则浏览器会拦截跨域请求。
 
 ## 目录结构
 
